@@ -131,7 +131,7 @@ const RequestDetailPage = () => {
             {/* Description */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
               <h2 className="text-lg font-bold text-slate-800 mb-3">Description de la situation</h2>
-              <p className="text-slate-600 leading-relaxed">{request.description}</p>
+              <p className="text-slate-600 leading-relaxed whitespace-pre-line">{request.case_summary || request.description}</p>
             </div>
 
             {/* Infos */}
