@@ -309,6 +309,14 @@ const LandingPage = () => {
                       <Heart size={20} fill="white" />
                       <span>{tl('cases_donate_btn')}</span>
                     </button>
+                    {featured.id && (
+                      <Link
+                        to={`/cas/${featured.id}`}
+                        className="mt-2 w-full py-2.5 text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all flex items-center justify-center"
+                      >
+                        Voir le détail →
+                      </Link>
+                    )}
                     <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-sm">
                       <div className="flex items-center space-x-2">
                         <div className="flex -space-x-2">
