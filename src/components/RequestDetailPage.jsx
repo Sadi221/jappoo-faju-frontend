@@ -160,20 +160,18 @@ const RequestDetailPage = () => {
               )}
             </div>
 
-            {/* Document de preuve */}
-            {request.proof_document_url && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
-                <h2 className="text-lg font-bold text-slate-800 mb-3">Document médical</h2>
-                <a
-                  href={`${import.meta.env.VITE_API_BASE_URL || 'https://jappoo-faju-backend-production-b1f1.up.railway.app'}${request.proof_document_url}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 font-medium text-sm transition-all"
-                >
-                  Voir le document justificatif →
-                </a>
+            {/* Dossier vérifié par DSS — le document médical reste interne
+                (confidentialité patient : jamais exposé publiquement) */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-xl font-medium text-sm">
+                <CheckCircle size={18} />
+                Dossier vérifié par DSS
               </div>
-            )}
+              <p className="text-xs text-slate-500 mt-3">
+                Les justificatifs médicaux ont été vérifiés par l'équipe de DSS. Pour
+                protéger la confidentialité du patient, ils ne sont pas rendus publics.
+              </p>
+            </div>
           </div>
 
           {/* Colonne don */}
@@ -224,7 +222,7 @@ const RequestDetailPage = () => {
 
               {canDonate && (
                 <p className="text-xs text-slate-400 text-center mt-3">
-                  Paiement sécurisé via Wave
+                  Paiement sécurisé par carte via HelloAsso
                 </p>
               )}
 
