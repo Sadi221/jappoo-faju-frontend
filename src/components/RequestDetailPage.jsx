@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCircle } from 'lucide-react';
+import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCircle, Info } from 'lucide-react';
 import { medicalRequestsAPI } from '../services/api';
 import DonationModal from './DonationModal';
 import { MEDICAL_NEED_LABELS, URGENCY_LABELS, REQUEST_STATUS_LABELS, t } from '../utils/translations';
@@ -15,6 +15,7 @@ const RequestDetailPage = () => {
   const [notFound, setNotFound] = useState(false);
   const [showDonation, setShowDonation] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showHaInfo, setShowHaInfo] = useState(false);
   const { lang } = useLang();
   const { usdRate } = useCurrencyRates();
   const conv = (fcfa) => formatConversion(fcfa, lang, usdRate);
@@ -221,9 +222,28 @@ const RequestDetailPage = () => {
               </button>
 
               {canDonate && (
-                <p className="text-xs text-slate-400 text-center mt-3">
-                  Paiement sécurisé par carte via HelloAsso
-                </p>
+                <div className="mt-3">
+                  <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1">
+                    Paiement sécurisé par carte via HelloAsso
+                    <button
+                      type="button"
+                      onClick={() => setShowHaInfo(v => !v)}
+                      aria-label="En savoir plus sur HelloAsso et la contribution facultative"
+                      className="inline-flex text-slate-400 hover:text-blue-600"
+                    >
+                      <Info size={13} />
+                    </button>
+                  </p>
+                  {showHaInfo && (
+                    <p className="mt-2 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg p-3 leading-relaxed">
+                      HelloAsso est notre prestataire de paiement sécurisé. Au moment du don,
+                      il propose une <strong>contribution facultative</strong> pour son propre
+                      fonctionnement : elle est pré-remplie, mais vous pouvez la{' '}
+                      <strong>modifier ou la ramener à 0</strong>. Dans tous les cas,{' '}
+                      <strong>100 % de votre don</strong> est reversé à DSS pour le patient.
+                    </p>
+                  )}
+                </div>
               )}
 
               {/* Partage */}
