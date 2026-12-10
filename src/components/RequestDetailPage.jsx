@@ -16,7 +16,7 @@ const RequestDetailPage = () => {
   const [showDonation, setShowDonation] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showHaInfo, setShowHaInfo] = useState(false);
-  const { lang } = useLang();
+  const { lang, switchLang } = useLang();
   const { t: tl } = useTranslation(lang);
   const { usdRate } = useCurrencyRates();
   const conv = (fcfa) => formatConversion(fcfa, lang, usdRate);
@@ -79,13 +79,26 @@ const RequestDetailPage = () => {
               JAPPOO FAJU
             </span>
           </Link>
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-medium transition-colors"
-          >
-            <ArrowLeft size={18} />
-            {tl('detail_back')}
-          </button>
+          <div className="flex items-center gap-4">
+            {/* FR/EN switcher */}
+            <div className="flex items-center rounded-xl overflow-hidden border border-blue-200 text-sm font-bold">
+              <button
+                onClick={() => switchLang('fr')}
+                className={`px-3 py-1.5 transition-all ${lang === 'fr' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:bg-blue-50'}`}
+              >FR</button>
+              <button
+                onClick={() => switchLang('en')}
+                className={`px-3 py-1.5 transition-all ${lang === 'en' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:bg-blue-50'}`}
+              >EN</button>
+            </div>
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-medium transition-colors"
+            >
+              <ArrowLeft size={18} />
+              {tl('detail_back')}
+            </button>
+          </div>
         </div>
       </header>
 

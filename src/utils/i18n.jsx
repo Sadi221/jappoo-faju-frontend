@@ -432,7 +432,13 @@ export function useCurrencyRates() {
 export const LangContext = createContext('fr')
 
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'fr')
+  const [lang, setLang] = useState(() => {
+    const stored = localStorage.getItem('lang')
+    if (stored) return stored
+    // Première visite (ex. lien partagé ouvert directement) : détecter la langue
+    // du navigateur — anglais → 'en', sinon 'fr' (défaut pour l'audience francophone).
+    return (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'fr'
+  })
 
   const switchLang = (l) => {
     setLang(l)
