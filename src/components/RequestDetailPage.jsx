@@ -35,7 +35,11 @@ const RequestDetailPage = () => {
   }, [id]);
 
   const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
+    // Toujours partager l'URL lisible (slug) quand elle existe
+    const url = request?.slug
+      ? `${window.location.origin}/cas/${request.slug}`
+      : window.location.href;
+    navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
