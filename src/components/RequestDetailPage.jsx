@@ -4,7 +4,7 @@ import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCirc
 import { medicalRequestsAPI } from '../services/api';
 import DonationModal from './DonationModal';
 import { MEDICAL_NEED_LABELS, URGENCY_LABELS, REQUEST_STATUS_LABELS, t } from '../utils/translations';
-import { useLang, useCurrencyRates } from '../utils/i18n.jsx';
+import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
 
 const RequestDetailPage = () => {
@@ -17,6 +17,7 @@ const RequestDetailPage = () => {
   const [copied, setCopied] = useState(false);
   const [showHaInfo, setShowHaInfo] = useState(false);
   const { lang } = useLang();
+  const { t: tl } = useTranslation(lang);
   const { usdRate } = useCurrencyRates();
   const conv = (fcfa) => formatConversion(fcfa, lang, usdRate);
 
@@ -52,9 +53,9 @@ const RequestDetailPage = () => {
 
   if (notFound) return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex flex-col items-center justify-center gap-4">
-      <p className="text-2xl font-bold text-slate-700">Demande introuvable</p>
+      <p className="text-2xl font-bold text-slate-700">{tl('detail_not_found')}</p>
       <Link to="/" className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700">
-        Retour à l'accueil
+        {tl('detail_back_home')}
       </Link>
     </div>
   );
@@ -83,7 +84,7 @@ const RequestDetailPage = () => {
             className="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-medium transition-colors"
           >
             <ArrowLeft size={18} />
-            Retour
+            {tl('detail_back')}
           </button>
         </div>
       </header>
@@ -111,20 +112,20 @@ const RequestDetailPage = () => {
                 request.urgency_level === 'HIGH' ? 'bg-orange-100 text-orange-700' :
                 request.urgency_level === 'MEDIUM' ? 'bg-yellow-100 text-yellow-700' : 'bg-blue-100 text-blue-700'
               }`}>
-                Urgence {t(URGENCY_LABELS, request.urgency_level)}
+                {tl('detail_urgency_prefix')} {t(URGENCY_LABELS, request.urgency_level)}
               </span>
             </div>
             <h1 className="text-3xl font-black text-slate-800">
               {t(MEDICAL_NEED_LABELS, request.medical_need)}
             </h1>
-            <p className="text-slate-500 mt-1">Patient : {request.patient_pseudonym}</p>
+            <p className="text-slate-500 mt-1">{tl('detail_patient_label')} {request.patient_pseudonym}</p>
           </div>
           <button
             onClick={handleShare}
             className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 rounded-xl font-medium text-sm transition-all whitespace-nowrap"
           >
             {copied ? <CheckCircle size={16} className="text-green-500" /> : <Share2 size={16} />}
-            {copied ? 'Copié !' : 'Partager'}
+            {copied ? tl('detail_shared') : tl('detail_share')}
           </button>
         </div>
 
@@ -135,31 +136,31 @@ const RequestDetailPage = () => {
 
             {/* Description */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
-              <h2 className="text-lg font-bold text-slate-800 mb-3">Description de la situation</h2>
+              <h2 className="text-lg font-bold text-slate-800 mb-3">{tl('detail_situation_title')}</h2>
               <p className="text-slate-600 leading-relaxed whitespace-pre-line">{request.case_summary || request.description}</p>
             </div>
 
             {/* Infos */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-slate-500 mb-1">Type de besoin</p>
+                <p className="text-xs text-slate-500 mb-1">{tl('detail_need_type')}</p>
                 <p className="font-semibold text-slate-800">{t(MEDICAL_NEED_LABELS, request.medical_need)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500 mb-1">Niveau d'urgence</p>
+                <p className="text-xs text-slate-500 mb-1">{tl('detail_urgency_level')}</p>
                 <p className="font-semibold text-slate-800">{t(URGENCY_LABELS, request.urgency_level)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500 mb-1">Date de création</p>
+                <p className="text-xs text-slate-500 mb-1">{tl('detail_created_at')}</p>
                 <p className="font-semibold text-slate-800">
                   {new Date(request.created_at).toLocaleDateString('fr-FR')}
                 </p>
               </div>
               {daysLeft !== null && (
                 <div>
-                  <p className="text-xs text-slate-500 mb-1">Jours restants</p>
+                  <p className="text-xs text-slate-500 mb-1">{tl('detail_days_left')}</p>
                   <p className={`font-semibold ${daysLeft <= 3 ? 'text-red-600' : 'text-slate-800'}`}>
-                    {daysLeft > 0 ? `${daysLeft} jour${daysLeft > 1 ? 's' : ''}` : 'Expiré'}
+                    {daysLeft > 0 ? `${daysLeft} ${daysLeft > 1 ? tl('detail_days') : tl('detail_day')}` : tl('detail_expired')}
                   </p>
                 </div>
               )}
@@ -170,12 +171,9 @@ const RequestDetailPage = () => {
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-xl font-medium text-sm">
                 <CheckCircle size={18} />
-                Dossier vérifié par DSS
+                {tl('detail_verified_badge')}
               </div>
-              <p className="text-xs text-slate-500 mt-3">
-                Les justificatifs médicaux ont été vérifiés par l'équipe de DSS. Pour
-                protéger la confidentialité du patient, ils ne sont pas rendus publics.
-              </p>
+              <p className="text-xs text-slate-500 mt-3">{tl('detail_verified_desc')}</p>
             </div>
           </div>
 
@@ -198,7 +196,7 @@ const RequestDetailPage = () => {
                   ></div>
                 </div>
                 <p className="text-xs text-slate-500">
-                  Objectif : {Number(request.amount_needed).toLocaleString()} FCFA
+                  {tl('detail_goal')} {Number(request.amount_needed).toLocaleString()} FCFA
                   {conv(request.amount_needed) && <span className="ml-1">{conv(request.amount_needed)}</span>}
                 </p>
               </div>
@@ -210,9 +208,9 @@ const RequestDetailPage = () => {
                   request.status === 'EXPIRED' ? 'bg-slate-100 text-slate-500' :
                   'bg-yellow-100 text-yellow-700'
                 }`}>
-                  {request.status === 'COMPLETED' ? 'Objectif atteint !' :
-                   request.status === 'EXPIRED' ? 'Collecte terminée' :
-                   'En cours de validation'}
+                  {request.status === 'COMPLETED' ? tl('detail_status_completed') :
+                   request.status === 'EXPIRED' ? tl('detail_status_ended') :
+                   tl('detail_status_pending')}
                 </div>
               )}
 
@@ -222,17 +220,17 @@ const RequestDetailPage = () => {
                 disabled={!canDonate}
                 className="w-full py-4 bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed text-lg"
               >
-                {canDonate ? 'Contribuer maintenant' : 'Collecte fermée'}
+                {canDonate ? tl('detail_donate') : tl('detail_closed')}
               </button>
 
               {canDonate && (
                 <div className="mt-3">
                   <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1">
-                    Paiement sécurisé par carte via HelloAsso
+                    {tl('detail_payment_secure')}
                     <button
                       type="button"
                       onClick={() => setShowHaInfo(v => !v)}
-                      aria-label="En savoir plus sur HelloAsso et la contribution facultative"
+                      aria-label={tl('detail_ha_info_aria')}
                       className="inline-flex text-slate-400 hover:text-blue-600"
                     >
                       <Info size={13} />
@@ -240,11 +238,7 @@ const RequestDetailPage = () => {
                   </p>
                   {showHaInfo && (
                     <p className="mt-2 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg p-3 leading-relaxed">
-                      HelloAsso est notre prestataire de paiement sécurisé. Au moment du don,
-                      il propose une <strong>contribution facultative</strong> pour son propre
-                      fonctionnement : elle est pré-remplie, mais vous pouvez la{' '}
-                      <strong>modifier ou la ramener à 0</strong>. Dans tous les cas,{' '}
-                      <strong>100 % de votre don</strong> est reversé à DSS pour le patient.
+                      {tl('detail_ha_info')}
                     </p>
                   )}
                 </div>
@@ -252,13 +246,13 @@ const RequestDetailPage = () => {
 
               {/* Partage */}
               <div className="mt-4 pt-4 border-t border-slate-100">
-                <p className="text-xs text-slate-500 text-center mb-2">Partagez ce lien pour aider</p>
+                <p className="text-xs text-slate-500 text-center mb-2">{tl('detail_share_prompt')}</p>
                 <button
                   onClick={handleShare}
                   className="w-full flex items-center justify-center gap-2 py-2 border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 rounded-xl text-sm font-medium transition-all"
                 >
                   <Share2 size={14} />
-                  {copied ? 'Lien copié !' : 'Copier le lien'}
+                  {copied ? tl('detail_link_copied') : tl('detail_copy_link')}
                 </button>
               </div>
             </div>
