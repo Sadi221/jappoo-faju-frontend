@@ -311,7 +311,7 @@ const LandingPage = () => {
                     </button>
                     {featured.id && (
                       <Link
-                        to={`/cas/${featured.id}`}
+                        to={`/cas/${featured.slug || featured.id}`}
                         className="mt-2 w-full py-2.5 text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all flex items-center justify-center"
                       >
                         Voir le détail →
@@ -515,7 +515,7 @@ const LandingPage = () => {
 
                     <div className="flex gap-2">
                       <Link
-                        to={`/cas/${case_.id}`}
+                        to={`/cas/${case_.slug || case_.id}`}
                         className="flex-1 py-3 text-center border-2 border-blue-200 text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all text-sm"
                       >
                         {lang === 'fr' ? 'Voir le détail' : 'View details'}
