@@ -314,7 +314,7 @@ const LandingPage = () => {
                         to={`/cas/${featured.slug || featured.id}`}
                         className="mt-2 w-full py-2.5 text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all flex items-center justify-center"
                       >
-                        Voir le détail →
+                        {tl('card_detail_link')}
                       </Link>
                     )}
                     <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-sm">
