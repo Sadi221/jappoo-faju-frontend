@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, LogOut, User, CheckCircle, XCircle, AlertTriangle, TrendingUp, Clock, Ban, Building2, CalendarClock, Eye, EyeOff, Lock, Send } from 'lucide-react';
-import { medicalRequestsAPI, authAPI, hospitalsAPI } from '../services/api';
+import { Heart, LogOut, User, Users, CheckCircle, XCircle, AlertTriangle, TrendingUp, Clock, Ban, Building2, CalendarClock, Eye, EyeOff, Lock, Send } from 'lucide-react';
+import { medicalRequestsAPI, authAPI, hospitalsAPI, donationsAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 const CARE_TYPE_LABELS = {
@@ -27,6 +27,9 @@ const AdminDashboard = () => {
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
+  const [openDonors, setOpenDonors] = useState(null);
+  const [donorsMap, setDonorsMap] = useState({});
+  const [donorsLoading, setDonorsLoading] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -180,6 +183,22 @@ const AdminDashboard = () => {
       : allRequests.filter(r => r.status === activeTab);
 
   const handleLogout = () => { authAPI.logout(); navigate('/'); };
+
+  const toggleDonors = async (requestId) => {
+    if (openDonors === requestId) { setOpenDonors(null); return; }
+    setOpenDonors(requestId);
+    if (!donorsMap[requestId]) {
+      setDonorsLoading(true);
+      try {
+        const list = await donationsAPI.getByRequest(requestId);
+        setDonorsMap(prev => ({ ...prev, [requestId]: Array.isArray(list) ? list : [] }));
+      } catch (e) {
+        setDonorsMap(prev => ({ ...prev, [requestId]: [] }));
+      } finally {
+        setDonorsLoading(false);
+      }
+    }
+  };
 
   const tabs = [
     { key: 'PENDING_VALIDATION', label: 'À valider',   count: stats.pendingValidation, color: 'yellow' },
@@ -367,6 +386,41 @@ const AdminDashboard = () => {
                             </>
                           )}
                         </div>
+
+                        {/* Donateurs (campagnes actives ou terminées) */}
+                        {['ACTIVE', 'COMPLETED'].includes(request.status) && (
+                          <div>
+                            <button
+                              onClick={() => toggleDonors(request.id)}
+                              className="flex items-center gap-1.5 text-sm text-purple-600 hover:text-purple-800 font-semibold"
+                            >
+                              <Users size={15} />
+                              {openDonors === request.id ? 'Masquer les donateurs' : 'Voir les donateurs'}
+                            </button>
+                            {openDonors === request.id && (
+                              <div className="mt-2 bg-slate-50 rounded-xl p-3 space-y-1.5 max-h-60 overflow-auto">
+                                {donorsLoading && !donorsMap[request.id] ? (
+                                  <p className="text-xs text-slate-400">Chargement…</p>
+                                ) : (donorsMap[request.id] || []).length === 0 ? (
+                                  <p className="text-xs text-slate-400">Aucun don pour l'instant.</p>
+                                ) : (
+                                  (donorsMap[request.id] || []).map((d) => (
+                                    <div key={d.id} className="flex items-center justify-between text-sm border-b border-slate-100 last:border-0 pb-1.5 last:pb-0">
+                                      <div className="min-w-0">
+                                        <p className="font-medium text-slate-700 truncate">{d.donor_name}</p>
+                                        {d.donor_email && <p className="text-xs text-slate-400 truncate">{d.donor_email}</p>}
+                                      </div>
+                                      <div className="text-right whitespace-nowrap ml-2">
+                                        <p className="font-bold text-purple-600">{Number(d.amount).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €</p>
+                                        <p className="text-xs text-slate-400">{new Date(d.created_at).toLocaleDateString('fr-FR')}</p>
+                                      </div>
+                                    </div>
+                                  ))
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {/* Validation CSS/RM pour PENDING_VALIDATION */}
                         {request.status === 'PENDING_VALIDATION' && (
