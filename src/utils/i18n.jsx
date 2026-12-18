@@ -204,6 +204,18 @@ export const translations = {
     detail_not_found: 'Demande introuvable',
     detail_back_home: 'Retour à l\'accueil',
     detail_back: 'Retour',
+    wave_give_button: 'Donner par Wave',
+    wave_instructions: 'Envoyez votre don au numéro Wave ci-dessous, puis déclarez-le pour qu\'il soit comptabilisé.',
+    wave_number_label: 'Numéro Wave',
+    wave_copy: 'Copier',
+    wave_copied: 'Copié !',
+    wave_form_name: 'Votre nom',
+    wave_form_amount: 'Montant envoyé (FCFA)',
+    wave_form_email: 'Email (pour le reçu, facultatif)',
+    wave_submit: 'Déclarer mon don',
+    wave_submitting: 'Envoi…',
+    wave_success: 'Merci ! Votre don Wave a été déclaré, il sera confirmé sous peu.',
+    wave_error: 'Une erreur est survenue. Réessayez.',
   },
 
   en: {
@@ -410,6 +422,18 @@ export const translations = {
     detail_not_found: 'Request not found',
     detail_back_home: 'Back to home',
     detail_back: 'Back',
+    wave_give_button: 'Give via Wave',
+    wave_instructions: 'Send your donation to the Wave number below, then declare it so it counts.',
+    wave_number_label: 'Wave number',
+    wave_copy: 'Copy',
+    wave_copied: 'Copied!',
+    wave_form_name: 'Your name',
+    wave_form_amount: 'Amount sent (FCFA)',
+    wave_form_email: 'Email (for the receipt, optional)',
+    wave_submit: 'Declare my donation',
+    wave_submitting: 'Sending…',
+    wave_success: 'Thank you! Your Wave donation has been declared and will be confirmed shortly.',
+    wave_error: 'Something went wrong. Please try again.',
   }
 }
 

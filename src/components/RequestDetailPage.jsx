@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCircle, Info } from 'lucide-react';
-import { medicalRequestsAPI } from '../services/api';
+import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCircle, Info, Smartphone } from 'lucide-react';
+import { medicalRequestsAPI, donationsAPI } from '../services/api';
 import DonationModal from './DonationModal';
 import { MEDICAL_NEED_LABELS, URGENCY_LABELS, REQUEST_STATUS_LABELS, t } from '../utils/translations';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
+
+const WAVE_NUMBER = (import.meta.env.VITE_WAVE_NUMBER || '783767008').toString();
+const WAVE_NUMBER_DISPLAY = WAVE_NUMBER.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
 
 const RequestDetailPage = () => {
   const { id } = useParams();
@@ -16,6 +19,14 @@ const RequestDetailPage = () => {
   const [showDonation, setShowDonation] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showHaInfo, setShowHaInfo] = useState(false);
+  const [showWave, setShowWave] = useState(false);
+  const [waveName, setWaveName] = useState('');
+  const [waveAmount, setWaveAmount] = useState('');
+  const [waveEmail, setWaveEmail] = useState('');
+  const [waveSubmitting, setWaveSubmitting] = useState(false);
+  const [waveDone, setWaveDone] = useState(false);
+  const [waveErr, setWaveErr] = useState(false);
+  const [waveCopied, setWaveCopied] = useState(false);
   const { lang, switchLang } = useLang();
   const { t: tl } = useTranslation(lang);
   const { usdRate } = useCurrencyRates();
@@ -43,6 +54,27 @@ const RequestDetailPage = () => {
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const submitWave = async (e) => {
+    e.preventDefault();
+    setWaveErr(false);
+    const amount = parseInt(waveAmount, 10);
+    if (!waveName.trim() || !amount || amount <= 0) { setWaveErr(true); return; }
+    setWaveSubmitting(true);
+    try {
+      await donationsAPI.declareWave({
+        request_id: request.slug || request.id,
+        donor_name: waveName.trim(),
+        donor_email: waveEmail.trim() || null,
+        amount_fcfa: amount,
+      });
+      setWaveDone(true);
+    } catch (err) {
+      setWaveErr(true);
+    } finally {
+      setWaveSubmitting(false);
+    }
   };
 
   if (loading) return (
@@ -253,6 +285,81 @@ const RequestDetailPage = () => {
                     <p className="mt-2 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg p-3 leading-relaxed">
                       {tl('detail_ha_info')}
                     </p>
+                  )}
+                </div>
+              )}
+
+              {/* Donner par Wave */}
+              {canDonate && (
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowWave(v => !v)}
+                    className="w-full py-3 border-2 border-blue-500 text-blue-600 font-bold rounded-xl hover:bg-blue-50 transition-all flex items-center justify-center gap-2"
+                  >
+                    <Smartphone size={18} />
+                    {tl('wave_give_button')}
+                  </button>
+                  {showWave && (
+                    <div className="mt-3 bg-blue-50 border border-blue-100 rounded-xl p-4">
+                      {waveDone ? (
+                        <p className="text-sm text-green-700 font-medium text-center py-2">{tl('wave_success')}</p>
+                      ) : (
+                        <>
+                          <p className="text-xs text-slate-600 mb-3">{tl('wave_instructions')}</p>
+                          <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 mb-3 border border-blue-100">
+                            <div>
+                              <p className="text-xs text-slate-400">{tl('wave_number_label')}</p>
+                              <p className="text-lg font-black text-slate-800 tracking-wide">{WAVE_NUMBER_DISPLAY}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => { navigator.clipboard.writeText(WAVE_NUMBER); setWaveCopied(true); setTimeout(() => setWaveCopied(false), 2000); }}
+                              className="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1"
+                            >
+                              {waveCopied ? tl('wave_copied') : tl('wave_copy')}
+                            </button>
+                          </div>
+                          <form onSubmit={submitWave} className="space-y-2">
+                            <input
+                              value={waveName}
+                              onChange={e => setWaveName(e.target.value)}
+                              placeholder={tl('wave_form_name')}
+                              required
+                              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none"
+                            />
+                            <div>
+                              <input
+                                value={waveAmount}
+                                onChange={e => setWaveAmount(e.target.value.replace(/[^0-9]/g, ''))}
+                                inputMode="numeric"
+                                placeholder={tl('wave_form_amount')}
+                                required
+                                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none"
+                              />
+                              {waveAmount && (
+                                <p className="text-xs text-slate-400 mt-1">≈ {(parseInt(waveAmount, 10) / 655.957).toFixed(2)} €</p>
+                              )}
+                            </div>
+                            <input
+                              value={waveEmail}
+                              onChange={e => setWaveEmail(e.target.value)}
+                              type="email"
+                              placeholder={tl('wave_form_email')}
+                              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none"
+                            />
+                            {waveErr && <p className="text-xs text-red-500">{tl('wave_error')}</p>}
+                            <button
+                              type="submit"
+                              disabled={waveSubmitting}
+                              className="w-full py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-all"
+                            >
+                              {waveSubmitting ? tl('wave_submitting') : tl('wave_submit')}
+                            </button>
+                          </form>
+                        </>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

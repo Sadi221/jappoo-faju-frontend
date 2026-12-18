@@ -200,6 +200,32 @@ const AdminDashboard = () => {
     }
   };
 
+  const refreshDonors = async (requestId) => {
+    try {
+      const list = await donationsAPI.getByRequest(requestId);
+      setDonorsMap(prev => ({ ...prev, [requestId]: Array.isArray(list) ? list : [] }));
+    } catch (e) { /* ignore */ }
+  };
+
+  const handleConfirmWave = async (donationId, requestId) => {
+    try {
+      await donationsAPI.confirmWave(donationId);
+      await refreshDonors(requestId);
+    } catch (e) {
+      alert('Erreur lors de la confirmation du don Wave.');
+    }
+  };
+
+  const handleRejectWave = async (donationId, requestId) => {
+    if (!window.confirm('Rejeter cette déclaration Wave ? (le don ne sera pas comptabilisé)')) return;
+    try {
+      await donationsAPI.rejectWave(donationId);
+      await refreshDonors(requestId);
+    } catch (e) {
+      alert('Erreur lors du rejet.');
+    }
+  };
+
   const tabs = [
     { key: 'PENDING_VALIDATION', label: 'À valider',   count: stats.pendingValidation, color: 'yellow' },
     { key: 'VALIDATED',          label: 'À publier',    count: stats.validated,         color: 'purple' },
@@ -405,15 +431,30 @@ const AdminDashboard = () => {
                                   <p className="text-xs text-slate-400">Aucun don pour l'instant.</p>
                                 ) : (
                                   (donorsMap[request.id] || []).map((d) => (
-                                    <div key={d.id} className="flex items-center justify-between text-sm border-b border-slate-100 last:border-0 pb-1.5 last:pb-0">
-                                      <div className="min-w-0">
-                                        <p className="font-medium text-slate-700 truncate">{d.donor_name}</p>
-                                        {d.donor_email && <p className="text-xs text-slate-400 truncate">{d.donor_email}</p>}
+                                    <div key={d.id} className="border-b border-slate-100 last:border-0 pb-1.5 last:pb-0">
+                                      <div className="flex items-center justify-between text-sm">
+                                        <div className="min-w-0">
+                                          <p className="font-medium text-slate-700 truncate">
+                                            {d.donor_name}
+                                            {d.source === 'WAVE' && (
+                                              <span className={`ml-2 text-[10px] px-1.5 py-0.5 rounded-full font-bold ${d.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : d.status === 'CANCELLED' ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-700'}`}>
+                                                Wave{d.status === 'PENDING' ? ' · à confirmer' : d.status === 'CANCELLED' ? ' · rejeté' : ''}
+                                              </span>
+                                            )}
+                                          </p>
+                                          {d.donor_email && <p className="text-xs text-slate-400 truncate">{d.donor_email}</p>}
+                                        </div>
+                                        <div className="text-right whitespace-nowrap ml-2">
+                                          <p className={`font-bold ${d.status === 'CANCELLED' ? 'text-slate-300 line-through' : 'text-purple-600'}`}>{Number(d.amount).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €</p>
+                                          <p className="text-xs text-slate-400">{new Date(d.created_at).toLocaleDateString('fr-FR')}</p>
+                                        </div>
                                       </div>
-                                      <div className="text-right whitespace-nowrap ml-2">
-                                        <p className="font-bold text-purple-600">{Number(d.amount).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €</p>
-                                        <p className="text-xs text-slate-400">{new Date(d.created_at).toLocaleDateString('fr-FR')}</p>
-                                      </div>
+                                      {d.source === 'WAVE' && d.status === 'PENDING' && (
+                                        <div className="flex gap-2 mt-1.5">
+                                          <button onClick={() => handleConfirmWave(d.id, request.id)} className="flex-1 py-1 text-xs font-bold bg-green-600 text-white rounded-lg hover:bg-green-700">Confirmer</button>
+                                          <button onClick={() => handleRejectWave(d.id, request.id)} className="flex-1 py-1 text-xs font-bold bg-white border border-red-200 text-red-600 rounded-lg hover:bg-red-50">Rejeter</button>
+                                        </div>
+                                      )}
                                     </div>
                                   ))
                                 )}
