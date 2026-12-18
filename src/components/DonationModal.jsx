@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Heart, Loader2, AlertCircle, User, Mail } from 'lucide-react';
 import { paymentsAPI } from '../services/api';
+import WavePanel from './WavePanel';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
 
@@ -25,6 +26,7 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
   const [donorEmail, setDonorEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [method, setMethod] = useState('card');
 
   const formatAmount = (value) => new Intl.NumberFormat('fr-FR').format(value);
   const goal = medicalRequest?.amount_needed || medicalRequest?.amount_requested || 0;
@@ -94,11 +96,32 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
             <Heart size={32} fill="white" />
             <div>
               <h2 className="text-2xl font-bold">{t('donate_title')}</h2>
-              <p className="text-white/80 text-sm mt-0.5">🌍 Via HelloAsso · Paiement en euros</p>
+              <p className="text-white/80 text-sm mt-0.5">{lang === 'fr' ? '💳 Carte bancaire ou 📱 Wave' : '💳 Card or 📱 Wave'}</p>
             </div>
           </div>
         </div>
 
+        {/* Choix du moyen de paiement */}
+        <div className="px-6 pt-5">
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button
+              type="button"
+              onClick={() => { setMethod('card'); setError(null); }}
+              className={`py-2.5 rounded-lg text-sm font-bold transition-all ${method === 'card' ? 'bg-white shadow text-green-700' : 'text-slate-500'}`}
+            >
+              💳 {lang === 'fr' ? 'Carte bancaire' : 'Card'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMethod('wave'); setError(null); }}
+              className={`py-2.5 rounded-lg text-sm font-bold transition-all ${method === 'wave' ? 'bg-white shadow text-blue-700' : 'text-slate-500'}`}
+            >
+              📱 Wave
+            </button>
+          </div>
+        </div>
+
+        {method === 'card' && (
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
 
           {/* Résumé demande */}
@@ -262,6 +285,17 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
             {t('donate_footer')}
           </p>
         </form>
+        )}
+
+        {method === 'wave' && (
+          <div className="p-6 space-y-4">
+            <div className="bg-slate-50 rounded-xl p-3 flex justify-between text-sm">
+              <span className="text-slate-600">{t('donate_patient')} :</span>
+              <span className="font-semibold text-slate-800">{medicalRequest.patient_pseudonym}</span>
+            </div>
+            <WavePanel request={medicalRequest} withToggle={false} />
+          </div>
+        )}
       </div>
     </div>
   );
