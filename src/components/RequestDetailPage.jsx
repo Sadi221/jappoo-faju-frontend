@@ -9,6 +9,7 @@ import { formatConversion } from '../utils/currency';
 
 const WAVE_NUMBER = (import.meta.env.VITE_WAVE_NUMBER || '783767008').toString();
 const WAVE_NUMBER_DISPLAY = WAVE_NUMBER.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+const WAVE_PAY_URL = import.meta.env.VITE_WAVE_PAY_URL || 'https://pay.wave.com/m/M_sn_kR4Gqll3seW3/c/sn/?src=p';
 
 const RequestDetailPage = () => {
   const { id } = useParams();
@@ -307,6 +308,19 @@ const RequestDetailPage = () => {
                       ) : (
                         <>
                           <p className="text-xs text-slate-600 mb-3">{tl('wave_instructions')}</p>
+                          <a
+                            href={WAVE_PAY_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full mb-3 py-2.5 bg-[#1DC8FF] text-white font-bold rounded-lg hover:brightness-95 transition-all flex items-center justify-center gap-2"
+                          >
+                            <Smartphone size={16} />
+                            {tl('wave_pay_button')}
+                          </a>
+                          <div className="flex flex-col items-center mb-3">
+                            <p className="text-xs text-slate-400 mb-1">{tl('wave_scan_label')}</p>
+                            <img src="/wave-qr.png" alt="QR Wave" className="w-32 h-32 rounded-lg border border-blue-100 bg-white p-1" />
+                          </div>
                           <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 mb-3 border border-blue-100">
                             <div>
                               <p className="text-xs text-slate-400">{tl('wave_number_label')}</p>
