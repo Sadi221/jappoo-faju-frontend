@@ -234,6 +234,24 @@ export const donationsAPI = {
     const response = await api.get(`/donations/by-request/${requestId}`);
     return response.data;
   },
+
+  // Déclarer un don effectué par Wave (hors plateforme)
+  declareWave: async (data) => {
+    const response = await api.post('/donations/wave-declaration', data);
+    return response.data;
+  },
+
+  // Admin : confirmer un don Wave déclaré
+  confirmWave: async (id) => {
+    const response = await api.post(`/donations/${id}/confirm-wave`);
+    return response.data;
+  },
+
+  // Admin : rejeter une déclaration Wave
+  rejectWave: async (id) => {
+    const response = await api.post(`/donations/${id}/reject-wave`);
+    return response.data;
+  },
 };
 
 // ========== PAYMENTS API ==========
