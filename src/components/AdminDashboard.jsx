@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Heart, LogOut, User, Users, CheckCircle, XCircle, AlertTriangle, TrendingUp, Clock, Ban, Building2, CalendarClock, Eye, EyeOff, Lock, Send } from 'lucide-react';
 import { medicalRequestsAPI, authAPI, hospitalsAPI, donationsAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
+import { useInactivityLogout } from '../hooks/useInactivityLogout';
 
 const CARE_TYPE_LABELS = {
   MEDICAMENTS: 'Médicaments', EXAMENS: 'Examens médicaux', IMAGERIE: 'Imagerie',
@@ -183,6 +184,9 @@ const AdminDashboard = () => {
       : allRequests.filter(r => r.status === activeTab);
 
   const handleLogout = () => { authAPI.logout(); navigate('/'); };
+
+  // Déconnexion auto après 30 min d'inactivité (sécurité : argent + données patients)
+  useInactivityLogout(30, handleLogout);
 
   const toggleDonors = async (requestId) => {
     if (openDonors === requestId) { setOpenDonors(null); return; }
