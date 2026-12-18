@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Heart, Loader2, AlertCircle, User, Mail } from 'lucide-react';
+import { X, Heart, Loader2, AlertCircle, User, Mail, CreditCard, Smartphone, Check } from 'lucide-react';
 import { paymentsAPI } from '../services/api';
 import WavePanel from './WavePanel';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
@@ -103,20 +103,51 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
 
         {/* Choix du moyen de paiement */}
         <div className="px-6 pt-5">
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <p className="text-sm font-bold text-slate-700 mb-2.5">
+            {lang === 'fr' ? 'Comment souhaitez-vous donner ?' : 'How would you like to give?'}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => { setMethod('card'); setError(null); }}
-              className={`py-2.5 rounded-lg text-sm font-bold transition-all ${method === 'card' ? 'bg-white shadow text-green-700' : 'text-slate-500'}`}
+              className={`relative text-left p-3.5 rounded-2xl border-2 transition-all ${
+                method === 'card'
+                  ? 'border-green-500 bg-green-50 shadow-md shadow-green-500/10'
+                  : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
             >
-              💳 {lang === 'fr' ? 'Carte bancaire' : 'Card'}
+              {method === 'card' && (
+                <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
+                  <Check size={13} className="text-white" strokeWidth={3} />
+                </span>
+              )}
+              <CreditCard size={22} className={method === 'card' ? 'text-green-600' : 'text-slate-400'} />
+              <p className={`font-bold text-sm mt-2 ${method === 'card' ? 'text-green-800' : 'text-slate-700'}`}>
+                {lang === 'fr' ? 'Carte bancaire' : 'Bank card'}
+              </p>
+              <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                {lang === 'fr' ? 'Visa / Mastercard · reçu fiscal' : 'Visa / Mastercard · tax receipt'}
+              </p>
             </button>
             <button
               type="button"
               onClick={() => { setMethod('wave'); setError(null); }}
-              className={`py-2.5 rounded-lg text-sm font-bold transition-all ${method === 'wave' ? 'bg-white shadow text-blue-700' : 'text-slate-500'}`}
+              className={`relative text-left p-3.5 rounded-2xl border-2 transition-all ${
+                method === 'wave'
+                  ? 'border-[#1DC8FF] bg-sky-50 shadow-md shadow-sky-500/10'
+                  : 'border-slate-200 bg-white hover:border-slate-300'
+              }`}
             >
-              📱 Wave
+              {method === 'wave' && (
+                <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1DC8FF] flex items-center justify-center">
+                  <Check size={13} className="text-white" strokeWidth={3} />
+                </span>
+              )}
+              <Smartphone size={22} className={method === 'wave' ? 'text-[#1DC8FF]' : 'text-slate-400'} />
+              <p className={`font-bold text-sm mt-2 ${method === 'wave' ? 'text-sky-700' : 'text-slate-700'}`}>Wave</p>
+              <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                {lang === 'fr' ? 'Mobile money · Sénégal' : 'Mobile money · Senegal'}
+              </p>
             </button>
           </div>
         </div>
