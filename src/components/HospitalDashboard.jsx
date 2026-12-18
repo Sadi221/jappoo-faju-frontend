@@ -3,6 +3,7 @@ import { Heart, LogOut, User, Plus, FileText, AlertTriangle, CheckCircle, X, Che
 import { medicalRequestsAPI, authAPI, hospitalsAPI, donationsAPI } from '../services/api';
 import { MEDICAL_NEED_LABELS, URGENCY_LABELS, REQUEST_STATUS_LABELS, DONATION_STATUS_LABELS, t } from '../utils/translations';
 import { useNavigate } from 'react-router-dom';
+import { useInactivityLogout } from '../hooks/useInactivityLogout';
 
 const EMPTY_FORM = {
   pseudonym: '',
@@ -115,6 +116,9 @@ const HospitalDashboard = () => {
   };
 
   const handleLogout = () => { authAPI.logout(); navigate('/'); };
+
+  // Déconnexion auto après 30 min d'inactivité
+  useInactivityLogout(30, handleLogout);
 
   const handleCreateHospital = async (e) => {
     e.preventDefault();
