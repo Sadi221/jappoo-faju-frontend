@@ -9,6 +9,8 @@ const CARE_TYPE_LABELS = {
   CHIRURGIE: 'Chirurgie', CONSOMMABLES: 'Consommables', AUTRE: 'Autre',
 };
 
+const FCFA_TO_EUR_RATE = 655.957; // taux fixe CFA — Wave est natif en FCFA, on réaffiche dans sa devise
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -449,7 +451,11 @@ const AdminDashboard = () => {
                                           {d.donor_email && <p className="text-xs text-slate-400 truncate">{d.donor_email}</p>}
                                         </div>
                                         <div className="text-right whitespace-nowrap ml-2">
-                                          <p className={`font-bold ${d.status === 'CANCELLED' ? 'text-slate-300 line-through' : 'text-purple-600'}`}>{Number(d.amount).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €</p>
+                                          <p className={`font-bold ${d.status === 'CANCELLED' ? 'text-slate-300 line-through' : 'text-purple-600'}`}>
+                                            {d.source === 'WAVE'
+                                              ? `${Math.round(Number(d.amount) * FCFA_TO_EUR_RATE).toLocaleString('fr-FR')} FCFA`
+                                              : `${Number(d.amount).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €`}
+                                          </p>
                                           <p className="text-xs text-slate-400">{new Date(d.created_at).toLocaleDateString('fr-FR')}</p>
                                         </div>
                                       </div>
