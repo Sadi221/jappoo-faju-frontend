@@ -88,6 +88,9 @@ export const authAPI = {
     if (response.data.refresh_token) {
       localStorage.setItem('refresh_token', response.data.refresh_token);
     }
+    // Démarre proprement le minuteur d'inactivité : sans ça, un lastActivity
+    // périmé d'une session précédente déconnecte immédiatement après le login.
+    localStorage.setItem('lastActivity', Date.now().toString());
     return response.data;
   },
   forgotPassword: async (email) => {
@@ -141,6 +144,7 @@ export const authAPI = {
     }
     localStorage.removeItem('token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('lastActivity');
   },
 };
 
