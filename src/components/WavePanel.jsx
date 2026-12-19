@@ -43,39 +43,49 @@ const WavePanel = ({ request, withToggle = true }) => {
     }
   };
 
+  // Étape paiement : révélée APRÈS la déclaration, pour que le don soit
+  // enregistré avant que le donateur quitte le site vers l'app Wave.
+  const payStep = (
+    <>
+      <a
+        href={WAVE_PAY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full mb-3 py-2.5 bg-[#1DC8FF] text-white font-bold rounded-lg hover:brightness-95 transition-all flex items-center justify-center gap-2"
+      >
+        <Smartphone size={16} />
+        {tl('wave_pay_button')}
+      </a>
+      <div className="flex flex-col items-center mb-1">
+        <p className="text-xs text-slate-400 mb-1">{tl('wave_scan_label')}</p>
+        <img src="/wave-qr.png" alt="QR Wave" className="w-32 h-32 rounded-lg border border-blue-100 bg-white p-1" />
+      </div>
+      <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 mt-3 border border-blue-100">
+        <div>
+          <p className="text-xs text-slate-400">{tl('wave_number_label')}</p>
+          <p className="text-lg font-black text-slate-800 tracking-wide">{WAVE_NUMBER_DISPLAY}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => { navigator.clipboard.writeText(WAVE_NUMBER); setWaveCopied(true); setTimeout(() => setWaveCopied(false), 2000); }}
+          className="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1"
+        >
+          {waveCopied ? tl('wave_copied') : tl('wave_copy')}
+        </button>
+      </div>
+    </>
+  );
+
   const panel = (
     <div className={`${withToggle ? 'mt-3 ' : ''}bg-blue-50 border border-blue-100 rounded-xl p-4`}>
       {waveDone ? (
-        <p className="text-sm text-green-700 font-medium text-center py-2">{tl('wave_success')}</p>
+        <>
+          <p className="text-sm text-green-700 font-medium mb-3">{tl('wave_success')}</p>
+          {payStep}
+        </>
       ) : (
         <>
           <p className="text-xs text-slate-600 mb-3">{tl('wave_instructions')}</p>
-          <a
-            href={WAVE_PAY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full mb-3 py-2.5 bg-[#1DC8FF] text-white font-bold rounded-lg hover:brightness-95 transition-all flex items-center justify-center gap-2"
-          >
-            <Smartphone size={16} />
-            {tl('wave_pay_button')}
-          </a>
-          <div className="flex flex-col items-center mb-3">
-            <p className="text-xs text-slate-400 mb-1">{tl('wave_scan_label')}</p>
-            <img src="/wave-qr.png" alt="QR Wave" className="w-32 h-32 rounded-lg border border-blue-100 bg-white p-1" />
-          </div>
-          <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 mb-3 border border-blue-100">
-            <div>
-              <p className="text-xs text-slate-400">{tl('wave_number_label')}</p>
-              <p className="text-lg font-black text-slate-800 tracking-wide">{WAVE_NUMBER_DISPLAY}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => { navigator.clipboard.writeText(WAVE_NUMBER); setWaveCopied(true); setTimeout(() => setWaveCopied(false), 2000); }}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1"
-            >
-              {waveCopied ? tl('wave_copied') : tl('wave_copy')}
-            </button>
-          </div>
           <form onSubmit={submitWave} className="space-y-2">
             <input
               value={waveName}
