@@ -252,6 +252,12 @@ export const donationsAPI = {
     const response = await api.post(`/donations/${id}/reject-wave`);
     return response.data;
   },
+
+  // Admin : enregistrer manuellement un don Wave reçu (réconciliation historique Wave)
+  manualWave: async (data) => {
+    const response = await api.post('/donations/wave-manual', data);
+    return response.data;
+  },
 };
 
 // ========== PAYMENTS API ==========

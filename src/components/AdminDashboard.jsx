@@ -33,6 +33,11 @@ const AdminDashboard = () => {
   const [openDonors, setOpenDonors] = useState(null);
   const [donorsMap, setDonorsMap] = useState({});
   const [donorsLoading, setDonorsLoading] = useState(false);
+  const [waveAddFor, setWaveAddFor] = useState(null);
+  const [waveAddName, setWaveAddName] = useState('');
+  const [waveAddAmount, setWaveAddAmount] = useState('');
+  const [waveAddEmail, setWaveAddEmail] = useState('');
+  const [waveAddSubmitting, setWaveAddSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -229,6 +234,27 @@ const AdminDashboard = () => {
       await refreshDonors(requestId);
     } catch (e) {
       alert('Erreur lors du rejet.');
+    }
+  };
+
+  const handleAddWaveManual = async (requestId) => {
+    const amount = parseInt(waveAddAmount, 10);
+    if (!waveAddName.trim() || !amount || amount <= 0) { alert('Nom et montant (FCFA) requis.'); return; }
+    setWaveAddSubmitting(true);
+    try {
+      await donationsAPI.manualWave({
+        request_id: requestId,
+        donor_name: waveAddName.trim(),
+        donor_email: waveAddEmail.trim() || null,
+        amount_fcfa: amount,
+      });
+      setWaveAddFor(null); setWaveAddName(''); setWaveAddAmount(''); setWaveAddEmail('');
+      await refreshDonors(requestId);
+      await reload();
+    } catch (e) {
+      alert('Erreur lors de l\'ajout du don Wave.');
+    } finally {
+      setWaveAddSubmitting(false);
     }
   };
 
@@ -430,6 +456,7 @@ const AdminDashboard = () => {
                               {openDonors === request.id ? 'Masquer les donateurs' : 'Voir les donateurs'}
                             </button>
                             {openDonors === request.id && (
+                              <>
                               <div className="mt-2 bg-slate-50 rounded-xl p-3 space-y-1.5 max-h-60 overflow-auto">
                                 {donorsLoading && !donorsMap[request.id] ? (
                                   <p className="text-xs text-slate-400">Chargement…</p>
@@ -469,6 +496,25 @@ const AdminDashboard = () => {
                                   ))
                                 )}
                               </div>
+                              {/* Réconciliation : enregistrer un don Wave reçu mais jamais déclaré */}
+                              {waveAddFor === request.id ? (
+                                <div className="mt-2 bg-blue-50 border border-blue-100 rounded-xl p-3 space-y-2">
+                                  <p className="text-xs font-semibold text-slate-600">Enregistrer un don Wave reçu (depuis l'historique Wave Business)</p>
+                                  <input value={waveAddName} onChange={e => setWaveAddName(e.target.value)} placeholder="Nom du donateur" className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none" />
+                                  <div>
+                                    <input value={waveAddAmount} onChange={e => setWaveAddAmount(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="Montant en FCFA" className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none" />
+                                    {waveAddAmount && <p className="text-xs text-slate-400 mt-1">≈ {(parseInt(waveAddAmount, 10) / FCFA_TO_EUR_RATE).toFixed(2)} €</p>}
+                                  </div>
+                                  <input value={waveAddEmail} onChange={e => setWaveAddEmail(e.target.value)} type="email" placeholder="Email (optionnel — pour le remerciement)" className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-blue-400 focus:outline-none" />
+                                  <div className="flex gap-2">
+                                    <button onClick={() => handleAddWaveManual(request.id)} disabled={waveAddSubmitting} className="flex-1 py-1.5 text-xs font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{waveAddSubmitting ? 'Enregistrement…' : 'Enregistrer le don'}</button>
+                                    <button onClick={() => setWaveAddFor(null)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700">Annuler</button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <button onClick={() => { setWaveAddFor(request.id); setWaveAddName(''); setWaveAddAmount(''); setWaveAddEmail(''); }} className="mt-2 w-full py-1.5 text-xs font-bold text-blue-600 border border-dashed border-blue-300 rounded-lg hover:bg-blue-50">+ Ajouter un don Wave reçu</button>
+                              )}
+                              </>
                             )}
                           </div>
                         )}
