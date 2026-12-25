@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { X, Heart, Loader2, AlertCircle, User, Mail, CreditCard, Smartphone, ChevronRight, ArrowLeft } from 'lucide-react';
-import { paymentsAPI } from '../services/api';
+import { paymentsAPI, donationsAPI } from '../services/api';
 import WavePanel from './WavePanel';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
 
 const HELLOASSO_RATE = 655.957; // 1 EUR = 655.957 XOF (taux fixe CFA)
 const SUGGESTED_AMOUNTS_EUR = [10, 20, 50];
+// Interrupteur du prestataire carte : 'helloasso' (défaut) ou 'stripe'.
+// Bascule au Go-live via la variable Vercel VITE_CARD_PROVIDER — rien ne change
+// pour les donateurs tant qu'elle n'est pas mise à 'stripe'.
+const CARD_PROVIDER = (import.meta.env.VITE_CARD_PROVIDER || 'helloasso').toLowerCase();
+const CARD_IS_STRIPE = CARD_PROVIDER === 'stripe';
 
 const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
   medicalRequest = medicalRequest || request;
@@ -56,14 +61,33 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
     setLoading(true);
     setError(null);
     try {
-      const result = await paymentsAPI.createHelloAssoCheckout(
-        medicalRequest.id,
-        amountEur,
-        donorEmail || undefined,
-      );
-      window.location.href = result.redirect_url;
+      if (CARD_IS_STRIPE) {
+        // 1. Créer la donation en attente (montant en EUR → affichage € cohérent côté admin)
+        const don = await donationsAPI.create({
+          medical_request_id: medicalRequest.id,
+          amount: amountEur,
+          payment_method: 'STRIPE',
+          donor_name: donorName || undefined,
+          donor_email: donorEmail || undefined,
+        });
+        // 2. Session Stripe Checkout (montant en FCFA → débit et collecté corrects)
+        const result = await paymentsAPI.createStripeCheckout({
+          donation_id: don.donation_id,
+          amount: Math.round(amountEur * HELLOASSO_RATE),
+          payer_name: donorName || undefined,
+          payer_email: donorEmail || undefined,
+        });
+        window.location.href = result.checkout_url;
+      } else {
+        const result = await paymentsAPI.createHelloAssoCheckout(
+          medicalRequest.id,
+          amountEur,
+          donorEmail || undefined,
+        );
+        window.location.href = result.redirect_url;
+      }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Erreur HelloAsso — réessayez plus tard');
+      setError(err.response?.data?.detail || 'Erreur de paiement — réessayez plus tard');
       setLoading(false);
     }
   };
@@ -269,12 +293,12 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
           {/* Info redirection */}
           <div className="p-3 bg-green-50 rounded-xl flex gap-2 text-xs text-green-700">
             <span>🔒</span>
-            <span>Vous serez redirigé vers la page de paiement sécurisée HelloAsso pour finaliser votre don — aucune information bancaire n'est transmise à JAPPOO FAJU.</span>
+            <span>Vous serez redirigé vers la page de paiement sécurisée{CARD_IS_STRIPE ? '' : ' HelloAsso'} pour finaliser votre don — aucune information bancaire n'est transmise à JAPPOO FAJU.</span>
           </div>
 
           {/* Mention rassurante */}
           <p className="text-xs text-slate-400 text-center leading-relaxed">
-            💡 Après votre paiement, vous recevrez un email de confirmation de HelloAsso.
+            💡 Après votre paiement, vous recevrez un email de confirmation{CARD_IS_STRIPE ? '' : ' de HelloAsso'}.
             Si une page de chargement s'affiche, votre don est bien enregistré.
           </p>
 
@@ -309,7 +333,7 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
               ) : (
                 <>
                   <Heart size={20} fill="white" />
-                  <span>Continuer vers HelloAsso</span>
+                  <span>{CARD_IS_STRIPE ? 'Continuer vers le paiement' : 'Continuer vers HelloAsso'}</span>
                 </>
               )}
             </button>
