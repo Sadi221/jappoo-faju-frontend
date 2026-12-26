@@ -91,7 +91,7 @@ export const translations = {
 
     // Impact cards
     impact_stat1: 'des fonds reversés aux bénéficiaires',
-    impact_stat2: 'de frais de gestion sur vos dons',
+    impact_stat2: 'de frais de gestion sur vos dons (DSS prend ces frais à sa charge)',
     impact_stat3: 'délai moyen de validation des demandes',
     impact_about: 'est une initiative de l\'association',
     impact_dss_desc: ', organisation française engagée depuis 2010 pour améliorer l\'accès aux soins en Afrique de l\'Ouest.',
@@ -311,7 +311,7 @@ export const translations = {
 
     // Impact cards
     impact_stat1: 'of funds returned to beneficiaries',
-    impact_stat2: 'management fees on your donations',
+    impact_stat2: 'management fees on your donations (DSS covers these fees)',
     impact_stat3: 'average request validation time',
     impact_about: 'is an initiative of the association',
     impact_dss_desc: ', a French organization committed since 2010 to improving access to healthcare in West Africa.',
