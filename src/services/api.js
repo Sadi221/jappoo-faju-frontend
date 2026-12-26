@@ -364,6 +364,12 @@ export const hospitalsAPI = {
 // ========== STATISTIQUES (pour la landing page) ==========
 
 export const statsAPI = {
+  // Bilan public réel pour la page d'accueil (sans montants)
+  getPublicStats: async () => {
+    const response = await api.get('/stats/public');
+    return response.data;
+  },
+
   // Récupérer les stats globales
   getGlobalStats: async () => {
     try {
