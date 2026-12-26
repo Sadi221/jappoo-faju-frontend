@@ -6,6 +6,9 @@ import DonationModal from '../components/DonationModal';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
 
+// Don libre (Payment Link Stripe) pour soutenir la plateforme / DSS, hors campagne patient
+const SUPPORT_URL = import.meta.env.VITE_SUPPORT_URL || 'https://donate.stripe.com/6oUfZgatAatvc60fCU7EQ00';
+
 // Composant Logo JAPPOO FAJU
 const JappooFajuLogo = ({ size = 48 }) => (
   <svg width={size} height={size} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -605,6 +608,13 @@ const LandingPage = () => {
             </button>
           </div>
 
+          <p className="mt-6 text-blue-100 text-sm">
+            {lang === 'fr' ? 'Ou soutenez directement la plateforme — ' : 'Or support the platform directly — '}
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-white hover:text-blue-50">
+              {lang === 'fr' ? 'faire un don libre à DSS' : 'make a free donation to DSS'}
+            </a>
+          </p>
+
           <p className="mt-8 text-blue-100 text-sm">
             {lang === 'fr' ? 'Déjà membre ?' : 'Already a member?'}{' '}
             <button onClick={() => navigate('/auth')} className="underline font-semibold hover:text-white">
@@ -641,6 +651,7 @@ const LandingPage = () => {
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><a href="#comment" className="hover:text-white transition-colors">{tl('footer_how')}</a></li>
                 <li><button onClick={handleGeneralDonateClick} className="hover:text-white transition-colors text-left">{tl('footer_donate')}</button></li>
+                <li><a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{lang === 'fr' ? 'Soutenir la plateforme' : 'Support the platform'}</a></li>
                 <li><a href="#urgences" className="hover:text-white transition-colors">{tl('footer_cases')}</a></li>
                 <li><a href="#impact" className="hover:text-white transition-colors">{tl('footer_impact')}</a></li>
               </ul>
