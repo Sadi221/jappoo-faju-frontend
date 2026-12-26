@@ -7,6 +7,7 @@ import AdminDashboard from './components/AdminDashboard';
 import RequestDetailPage from './components/RequestDetailPage';
 import PrivacyPolicyPage from './components/PrivacyPolicyPage';
 import PaymentStatusPage from './components/PaymentStatusPage';
+import SupportThankYouPage from './components/SupportThankYouPage';
 import { LangProvider } from './utils/i18n.jsx';
 import ForgotPasswordPage from './components/ForgotPasswordPage';
 import ResetPasswordPage from './components/ResetPasswordPage';
@@ -29,6 +30,7 @@ function App() {
         <Route path="/politique-de-confidentialite" element={<PrivacyPolicyPage />} />
         <Route path="/paiement/succes" element={<PaymentStatusPage status="success" />} />
         <Route path="/paiement/annule" element={<PaymentStatusPage status="cancelled" />} />
+        <Route path="/merci" element={<SupportThankYouPage />} />
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<EmailVerificationPage />} />
