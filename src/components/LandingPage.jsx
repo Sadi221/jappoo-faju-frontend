@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Heart, Shield, Users, ChevronRight, ArrowRight, CheckCircle, Clock, TrendingUp } from 'lucide-react';
-import { medicalRequestsAPI } from '../services/api';
+import { medicalRequestsAPI, statsAPI } from '../services/api';
 import DonationModal from '../components/DonationModal';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
 import { formatConversion } from '../utils/currency';
@@ -139,10 +139,16 @@ const LandingPage = () => {
     }
   };
 
+  // Bilan réel (chiffres honnêtes, sans montants) chargé depuis le backend
+  const [impact, setImpact] = useState(null);
+  useEffect(() => {
+    statsAPI.getPublicStats().then(setImpact).catch(() => {});
+  }, []);
+
   const stats = [
-    { value: "2", labelKey: "hero_stat_hospitals", icon: Shield },
-    { value: "500+", labelKey: "hero_stat_patients", icon: Heart },
-    { value: "1,000+", labelKey: "hero_stat_donors", icon: Users }
+    { value: impact ? String(impact.patients_aides) : '—', labelKey: "hero_stat_patients", icon: Heart },
+    { value: impact ? String(impact.hopitaux_partenaires) : '—', labelKey: "hero_stat_hospitals", icon: Shield },
+    { value: impact ? String(impact.donateurs) : '—', labelKey: "hero_stat_donors", icon: Users }
   ];
 
   const howItWorks = [
