@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Heart, ArrowLeft, AlertTriangle, Calendar, Building2, Share2, CheckCircle, Info, Smartphone } from 'lucide-react';
 import { medicalRequestsAPI, donationsAPI } from '../services/api';
-import DonationModal from './DonationModal';
+import DonationModal, { CARD_IS_STRIPE } from './DonationModal';
 import WavePanel from './WavePanel';
 import { MEDICAL_NEED_LABELS, URGENCY_LABELS, REQUEST_STATUS_LABELS, t } from '../utils/translations';
 import { useLang, useTranslation, useCurrencyRates } from '../utils/i18n.jsx';
@@ -242,17 +242,17 @@ const RequestDetailPage = () => {
               {canDonate && (
                 <div className="mt-3">
                   <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1">
-                    {tl('detail_payment_secure')}
-                    <button
+                    {tl(CARD_IS_STRIPE ? 'detail_payment_secure_stripe' : 'detail_payment_secure')}
+                    {!CARD_IS_STRIPE && <button
                       type="button"
                       onClick={() => setShowHaInfo(v => !v)}
                       aria-label={tl('detail_ha_info_aria')}
                       className="inline-flex text-slate-400 hover:text-blue-600"
                     >
                       <Info size={13} />
-                    </button>
+                    </button>}
                   </p>
-                  {showHaInfo && (
+                  {!CARD_IS_STRIPE && showHaInfo && (
                     <p className="mt-2 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg p-3 leading-relaxed">
                       {tl('detail_ha_info')}
                     </p>

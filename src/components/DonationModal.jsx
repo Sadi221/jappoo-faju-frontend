@@ -11,7 +11,7 @@ const SUGGESTED_AMOUNTS_EUR = [10, 20, 50];
 // Bascule au Go-live via la variable Vercel VITE_CARD_PROVIDER — rien ne change
 // pour les donateurs tant qu'elle n'est pas mise à 'stripe'.
 const CARD_PROVIDER = (import.meta.env.VITE_CARD_PROVIDER || 'helloasso').toLowerCase();
-const CARD_IS_STRIPE = CARD_PROVIDER === 'stripe';
+export const CARD_IS_STRIPE = CARD_PROVIDER === 'stripe';
 
 const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
   medicalRequest = medicalRequest || request;
@@ -143,7 +143,7 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
                 </span>
                 <div className="flex-1">
                   <p className="font-bold text-slate-800">{lang === 'fr' ? 'Carte bancaire' : 'Bank card'}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{lang === 'fr' ? 'Visa / Mastercard · reçu fiscal' : 'Visa / Mastercard · tax receipt'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Visa / Mastercard</p>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 group-hover:text-green-500 flex-shrink-0" />
               </button>
@@ -286,7 +286,7 @@ const DonationModal = ({ isOpen, onClose, medicalRequest, request }) => {
                 placeholder={lang === 'fr' ? 'Votre email' : 'Your email'}
                 className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors bg-white"
               />
-              <p className="text-xs text-slate-400 mt-1.5">{t('donate_fiscal_hint')}</p>
+              <p className="text-xs text-slate-400 mt-1.5">{t('donate_email_confirm_hint')}</p>
             </div>
           </div>
 
