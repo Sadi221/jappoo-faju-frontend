@@ -247,6 +247,15 @@ const HospitalDashboard = () => {
     }
   };
 
+  const handleDownloadProof = async (proofUrl) => {
+    setUploadError('');
+    try {
+      await medicalRequestsAPI.downloadProof(proofUrl);
+    } catch (err) {
+      setUploadError(err.message);
+    }
+  };
+
   const getStatusBadge = (status) => {
     const badges = {
       PENDING_VALIDATION: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
@@ -407,21 +416,20 @@ const HospitalDashboard = () => {
 
                     <div className="flex items-center justify-between">
                       {request.proof_document_url ? (
-                        <a href={`${import.meta.env.VITE_API_BASE_URL || 'https://jappoo-faju-backend-production-b1f1.up.railway.app'}${request.proof_document_url}`}
-                          target="_blank" rel="noopener noreferrer"
+                        <button type="button" onClick={() => handleDownloadProof(request.proof_document_url)}
                           className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
                           <Paperclip size={14} />
-                          <span>Document joint</span>
-                        </a>
+                          <span>Télécharger le document</span>
+                        </button>
                       ) : (
                         <span className="text-xs text-slate-400">Aucun document</span>
                       )}
-                      {['PENDING', 'ACTIVE'].includes(request.status) && (
+                      {!['REJECTED', 'EXPIRED'].includes(request.status) && (
                         <label className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
                           uploadingId === request.id ? 'bg-slate-100 text-slate-400 cursor-wait' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
                         }`}>
                           <Upload size={13} />
-                          <span>{uploadingId === request.id ? 'Upload...' : 'Joindre document'}</span>
+                          <span>{uploadingId === request.id ? 'Envoi…' : request.proof_document_url ? 'Remplacer' : 'Joindre document'}</span>
                           <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className="hidden"
                             disabled={uploadingId === request.id}
                             onChange={e => handleUploadProof(request.id, e.target.files[0])} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, LogOut, User, Users, CheckCircle, XCircle, AlertTriangle, TrendingUp, Clock, Ban, Building2, CalendarClock, Eye, EyeOff, Lock, Send } from 'lucide-react';
+import { Heart, LogOut, User, Users, CheckCircle, XCircle, AlertTriangle, TrendingUp, Clock, Ban, Building2, CalendarClock, Eye, EyeOff, Lock, Send, Paperclip } from 'lucide-react';
 import { medicalRequestsAPI, authAPI, hospitalsAPI, donationsAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { useInactivityLogout } from '../hooks/useInactivityLogout';
@@ -517,6 +517,17 @@ const AdminDashboard = () => {
                               </>
                             )}
                           </div>
+                        )}
+
+                        {/* Justificatif médical (téléchargement protégé) */}
+                        {request.proof_document_url ? (
+                          <button type="button"
+                            onClick={() => medicalRequestsAPI.downloadProof(request.proof_document_url).catch(err => alert(err.message))}
+                            className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
+                            <Paperclip size={14} /> Télécharger le justificatif
+                          </button>
+                        ) : (
+                          <p className="text-xs text-slate-400">Aucun justificatif joint</p>
                         )}
 
                         {/* Validation CSS/RM pour PENDING_VALIDATION */}
