@@ -34,6 +34,7 @@ const AdminDashboard = () => {
   const [donorsMap, setDonorsMap] = useState({});
   const [donorsLoading, setDonorsLoading] = useState(false);
   const [waveAddFor, setWaveAddFor] = useState(null);
+  const [proofUploading, setProofUploading] = useState(null);
   const [waveAddName, setWaveAddName] = useState('');
   const [waveAddAmount, setWaveAddAmount] = useState('');
   const [waveAddEmail, setWaveAddEmail] = useState('');
@@ -234,6 +235,20 @@ const AdminDashboard = () => {
       await refreshDonors(requestId);
     } catch (e) {
       alert('Erreur lors du rejet.');
+    }
+  };
+
+  const handleProofUpload = async (request, file) => {
+    if (!file) return;
+    if (request.proof_document_url && !window.confirm('Remplacer le justificatif ? L\'ancien fichier sera supprimé définitivement.')) return;
+    setProofUploading(request.id);
+    try {
+      const { proof_document_url } = await medicalRequestsAPI.uploadProof(request.id, file);
+      setAllRequests(prev => prev.map(r => (r.id === request.id ? { ...r, proof_document_url } : r)));
+    } catch (err) {
+      alert(err.response?.data?.detail || "Erreur lors de l'envoi du document.");
+    } finally {
+      setProofUploading(null);
     }
   };
 
@@ -520,15 +535,23 @@ const AdminDashboard = () => {
                         )}
 
                         {/* Justificatif médical (téléchargement protégé) */}
-                        {request.proof_document_url ? (
-                          <button type="button"
-                            onClick={() => medicalRequestsAPI.downloadProof(request.proof_document_url).catch(err => alert(err.message))}
-                            className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
-                            <Paperclip size={14} /> Télécharger le justificatif
-                          </button>
-                        ) : (
-                          <p className="text-xs text-slate-400">Aucun justificatif joint</p>
-                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          {request.proof_document_url ? (
+                            <button type="button"
+                              onClick={() => medicalRequestsAPI.downloadProof(request.proof_document_url).catch(err => alert(err.message))}
+                              className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
+                              <Paperclip size={14} /> Télécharger le justificatif
+                            </button>
+                          ) : (
+                            <p className="text-xs text-slate-400">Aucun justificatif joint</p>
+                          )}
+                          <label className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${proofUploading === request.id ? 'bg-slate-100 text-slate-400 cursor-wait' : 'bg-blue-50 text-blue-600 hover:bg-blue-100 cursor-pointer'}`}>
+                            {proofUploading === request.id ? 'Envoi…' : request.proof_document_url ? 'Remplacer' : 'Joindre'}
+                            <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className="hidden"
+                              disabled={proofUploading === request.id}
+                              onChange={e => { const f = e.target.files[0]; e.target.value = ''; handleProofUpload(request, f); }} />
+                          </label>
+                        </div>
 
                         {/* Validation CSS/RM pour PENDING_VALIDATION */}
                         {request.status === 'PENDING_VALIDATION' && (
