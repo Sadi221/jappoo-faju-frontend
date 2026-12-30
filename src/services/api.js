@@ -197,6 +197,29 @@ export const medicalRequestsAPI = {
     return response.data;
   },
 
+  // Télécharger le justificatif. Passe par axios et non par un simple lien : la
+  // route exige le jeton de connexion.
+  downloadProof: async (proofUrl) => {
+    try {
+      const response = await api.get(proofUrl, { baseURL: API_BASE_URL, responseType: 'blob' });
+      const objectUrl = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = proofUrl.split('/').pop();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+    } catch (err) {
+      // Le corps d'erreur arrive en Blob : en extraire le message de l'API
+      let message = 'Impossible de télécharger le document.';
+      try {
+        message = JSON.parse(await err.response.data.text()).detail || message;
+      } catch { /* réponse non JSON : message par défaut */ }
+      throw new Error(message);
+    }
+  },
+
   // Alias sémantique utilisé depuis le formulaire de création
   uploadFile: async (requestId, file) => {
     const formData = new FormData();
