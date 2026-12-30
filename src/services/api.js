@@ -199,13 +199,15 @@ export const medicalRequestsAPI = {
 
   // Télécharger le justificatif. Passe par axios et non par un simple lien : la
   // route exige le jeton de connexion.
-  downloadProof: async (proofUrl) => {
+  downloadProof: async (proofUrl, pseudonym) => {
     try {
       const response = await api.get(proofUrl, { baseURL: API_BASE_URL, responseType: 'blob' });
       const objectUrl = URL.createObjectURL(response.data);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = proofUrl.split('/').pop();
+      // Nom lisible (Justificatif_Dk-2026-001.pdf) au lieu de l'identifiant technique
+      const ref = (pseudonym || 'patient').trim().replace(/[^\p{L}\p{N}._-]+/gu, '-');
+      link.download = `Justificatif_${ref}.${proofUrl.split('.').pop()}`;
       document.body.appendChild(link);
       link.click();
       link.remove();

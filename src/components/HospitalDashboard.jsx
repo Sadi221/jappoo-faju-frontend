@@ -247,10 +247,10 @@ const HospitalDashboard = () => {
     }
   };
 
-  const handleDownloadProof = async (proofUrl) => {
+  const handleDownloadProof = async (request) => {
     setUploadError('');
     try {
-      await medicalRequestsAPI.downloadProof(proofUrl);
+      await medicalRequestsAPI.downloadProof(request.proof_document_url, request.patient_pseudonym);
     } catch (err) {
       setUploadError(err.message);
     }
@@ -416,7 +416,7 @@ const HospitalDashboard = () => {
 
                     <div className="flex items-center justify-between">
                       {request.proof_document_url ? (
-                        <button type="button" onClick={() => handleDownloadProof(request.proof_document_url)}
+                        <button type="button" onClick={() => handleDownloadProof(request)}
                           className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
                           <Paperclip size={14} />
                           <span>Télécharger le document</span>
