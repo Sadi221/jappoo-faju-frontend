@@ -155,7 +155,7 @@ export const translations = {
     donate_sandbox_msg: 'En production, vous seriez redirigé vers',
     donate_sandbox_end: 'pour finaliser le paiement.',
     donate_guest_section: 'Vos informations (optionnel)',
-    donate_fiscal_hint: 'Votre email vous permettra de recevoir un reçu fiscal.',
+    donate_email_confirm_hint: 'Pour recevoir la confirmation de votre don par email.',
 
     // Footer
     footer_platform: 'Plateforme',
@@ -187,6 +187,7 @@ export const translations = {
     detail_donate: 'Contribuer maintenant',
     detail_closed: 'Collecte fermée',
     detail_payment_secure: 'Paiement sécurisé par carte via HelloAsso',
+    detail_payment_secure_stripe: 'Paiement sécurisé par carte via Stripe',
     detail_ha_info_aria: 'En savoir plus sur HelloAsso et la contribution facultative',
     detail_ha_info: 'HelloAsso est notre prestataire de paiement sécurisé. Au moment du don, il propose une contribution facultative pour son propre fonctionnement : elle est pré-remplie, mais vous pouvez la modifier ou la ramener à 0. Dans tous les cas, 100 % de votre don est reversé à DSS pour le patient.',
     detail_share_prompt: 'Partagez ce lien pour aider',
@@ -375,7 +376,7 @@ export const translations = {
     donate_sandbox_msg: 'In production, you would be redirected to',
     donate_sandbox_end: 'to complete the payment.',
     donate_guest_section: 'Your information (optional)',
-    donate_fiscal_hint: 'Your email will allow you to receive a fiscal receipt.',
+    donate_email_confirm_hint: 'To receive your donation confirmation by email.',
 
     // Footer
     footer_platform: 'Platform',
@@ -407,6 +408,7 @@ export const translations = {
     detail_donate: 'Donate now',
     detail_closed: 'Collection closed',
     detail_payment_secure: 'Secure card payment via HelloAsso',
+    detail_payment_secure_stripe: 'Secure card payment via Stripe',
     detail_ha_info_aria: 'Learn more about HelloAsso and the optional contribution',
     detail_ha_info: 'HelloAsso is our secure payment provider. When you donate, it suggests an optional contribution to fund its own operations: it is pre-filled, but you can change it or set it to 0. In all cases, 100% of your donation goes to DSS for the patient.',
     detail_share_prompt: 'Share this link to help',
