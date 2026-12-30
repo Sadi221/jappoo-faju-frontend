@@ -538,7 +538,7 @@ const AdminDashboard = () => {
                         <div className="flex items-center justify-between gap-2">
                           {request.proof_document_url ? (
                             <button type="button"
-                              onClick={() => medicalRequestsAPI.downloadProof(request.proof_document_url).catch(err => alert(err.message))}
+                              onClick={() => medicalRequestsAPI.downloadProof(request.proof_document_url, request.patient_pseudonym).catch(err => alert(err.message))}
                               className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
                               <Paperclip size={14} /> Télécharger le justificatif
                             </button>
