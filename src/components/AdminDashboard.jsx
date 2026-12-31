@@ -238,6 +238,20 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleToggleHidden = async (request) => {
+    const hidden = !request.is_hidden;
+    const question = hidden
+      ? 'Masquer ce cas du site public ? Les chiffres de la page d\'accueil ne changent pas.'
+      : 'Réafficher ce cas sur le site ? À faire seulement si le patient a donné son accord écrit.';
+    if (!window.confirm(question)) return;
+    try {
+      const updated = await medicalRequestsAPI.setHidden(request.id, hidden);
+      setAllRequests(prev => prev.map(r => (r.id === request.id ? { ...r, is_hidden: updated.is_hidden } : r)));
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Erreur lors du changement de visibilité.');
+    }
+  };
+
   const handleProofUpload = async (request, file) => {
     if (!file) return;
     if (request.proof_document_url && !window.confirm('Remplacer le justificatif ? L\'ancien fichier sera supprimé définitivement.')) return;
@@ -531,6 +545,19 @@ const AdminDashboard = () => {
                               )}
                               </>
                             )}
+                          </div>
+                        )}
+
+                        {/* Visibilité sur le site public */}
+                        {['ACTIVE', 'COMPLETED', 'EXPIRED'].includes(request.status) && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-xs font-semibold ${request.is_hidden ? 'text-orange-600' : 'text-green-600'}`}>
+                              {request.is_hidden ? 'Masqué du site public' : 'Visible sur le site public'}
+                            </span>
+                            <button type="button" onClick={() => handleToggleHidden(request)}
+                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                              {request.is_hidden ? <><Eye size={13} /> Réafficher</> : <><EyeOff size={13} /> Masquer</>}
+                            </button>
                           </div>
                         )}
 

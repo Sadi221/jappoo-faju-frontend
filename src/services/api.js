@@ -181,6 +181,12 @@ export const medicalRequestsAPI = {
     return response.data;
   },
 
+  // Masquer ou réafficher un cas sur le site public (ADMIN seulement)
+  setHidden: async (requestId, hidden) => {
+    const response = await api.patch(`/medical-requests/${requestId}/visibility`, { hidden });
+    return response.data;
+  },
+
   // Rejeter une demande (ADMIN seulement)
   reject: async (requestId) => {
     const response = await api.patch(`/medical-requests/${requestId}/reject`);
